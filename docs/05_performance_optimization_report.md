@@ -1,6 +1,6 @@
 # Deliverable 5 — Performance Optimization Report
 
-All figures come from `sql/11_performance.sql`; the full run log is in `outputs/05_performance.txt`.
+All figures come from `sql/11_performance.sql`. Every plan below is the verbatim output of that script.
 Environment: PostgreSQL 16 in Docker. `fact_claim` has 1,999,898 rows and `fact_claim_line` has 7,539,781 rows.
 Each plan was captured with `EXPLAIN (ANALYZE, BUFFERS)` on a warm cache.
 

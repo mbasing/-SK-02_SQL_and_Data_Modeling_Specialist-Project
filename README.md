@@ -15,11 +15,11 @@ MedInsure has a healthcare-claims OLTP system: about 500k members, 15k providers
 | 1 | Dimensional model design: grain, SCD decisions, conformed dimensions, bus matrix | [docs/01_dimensional_model_design.md](docs/01_dimensional_model_design.md) |
 | 2 | Physical DDL | [sql/02_dw_ddl.sql](sql/02_dw_ddl.sql) |
 | 3 | ETL SQL: dimensions, SCD2, incremental facts | [sql/03](sql/03_load_dim_date.sql) to [sql/08](sql/08_load_fact_claim_line.sql); day-2 test in [sql/09](sql/09_simulate_day2_changes.sql) and [sql/09b](sql/09b_verify_day2_history.sql) |
-| 4 | Analytical queries Q1–Q8 | [sql/10_analytical_queries.sql](sql/10_analytical_queries.sql), output in [outputs/04_analytical_queries.txt](outputs/04_analytical_queries.txt) |
+| 4 | Analytical queries Q1–Q8 | [sql/10_analytical_queries.sql](sql/10_analytical_queries.sql) |
 | 5 | Performance optimization report | [docs/05_performance_optimization_report.md](docs/05_performance_optimization_report.md), script [sql/11_performance.sql](sql/11_performance.sql) |
 | 6 | Data quality report | [docs/06_data_quality_report.md](docs/06_data_quality_report.md), script [sql/12_data_quality_checks.sql](sql/12_data_quality_checks.sql) |
 
-Every script has been run end to end. The console output of each stage is in [outputs/](outputs/).
+Every script has been run end to end against PostgreSQL 16 in Docker.
 
 ## Setup
 

@@ -1,7 +1,7 @@
 # Deliverable 6 — Data Quality Report
 
 These checks ran against the warehouse after the initial load and the day-2 incremental load.
-Script: `sql/12_data_quality_checks.sql`. Full output: `outputs/06_data_quality.txt`.
+Script: `sql/12_data_quality_checks.sql`.
 
 Status rule: **PASS** if the pass rate is at least 99%, otherwise **FAIL**.
 
