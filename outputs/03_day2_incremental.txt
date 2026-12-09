@@ -1,0 +1,156 @@
+### 09_simulate_day2_changes.sql (run once)
+BEGIN
+UPDATE 200
+UPDATE 200
+UPDATE 50
+UPDATE 50
+INSERT 0 250
+UPDATE 30
+UPDATE 30
+INSERT 0 30
+UPDATE 101051
+UPDATE 26832
+UPDATE 279
+UPDATE 67
+INSERT 0 200
+INSERT 0 400
+UPDATE 27099
+COMMIT
+ new_claims_today | claims_processed_today 
+------------------+------------------------
+              200 |                  27099
+(1 row)
+
+### 04_load_type1_dims.sql (day-2 incremental run)
+INSERT 0 8
+INSERT 0 12000
+INSERT 0 8500
+ plans | diagnosis_codes | procedure_codes | placeholder_rows 
+-------+-----------------+-----------------+------------------
+     8 |           12000 |            8500 |                4
+(1 row)
+
+### 05_scd2_dim_member.sql (day-2 incremental run)
+BEGIN
+psql:/sql/05_scd2_dim_member.sql:17: NOTICE:  table "stg_member" does not exist, skipping
+DROP TABLE
+SELECT 500000
+CREATE INDEX
+ANALYZE
+INSERT 0 0
+UPDATE 250
+INSERT 0 250
+UPDATE 0
+COMMIT
+ANALYZE
+ member_id | current_versions 
+-----------+------------------
+(0 rows)
+
+ total_versions | current_versions | members 
+----------------+------------------+---------
+         750250 |           500000 |  500000
+(1 row)
+
+### 06_scd2_dim_provider.sql (day-2 incremental run)
+BEGIN
+psql:/sql/06_scd2_dim_provider.sql:12: NOTICE:  table "stg_provider" does not exist, skipping
+DROP TABLE
+SELECT 15000
+INSERT 0 0
+UPDATE 30
+INSERT 0 30
+UPDATE 0
+COMMIT
+ANALYZE
+ provider_id | current_versions 
+-------------+------------------
+(0 rows)
+
+ total_versions | current_versions | providers 
+----------------+------------------+-----------
+          22030 |            15000 |     15000
+(1 row)
+
+### 07_load_fact_claim.sql (day-2 incremental run)
+psql:/sql/07_load_fact_claim.sql:128: NOTICE:  fact_claim: loading processed_date in (2026-02-15 20:51:08, 2026-12-09 10:49:42.610379]
+psql:/sql/07_load_fact_claim.sql:128: NOTICE:  table "stg_claim" does not exist, skipping
+psql:/sql/07_load_fact_claim.sql:128: NOTICE:  fact_claim: staged 27099, upserted 27099, dead-lettered 0; high-water mark now 2026-12-09 10:49:42.610379
+DO
+ANALYZE
+ source_processed_claims | fact_claims | dead_letter_claims | counts_reconcile |  source_paid  | fact_plus_dead_letter_paid | money_reconciles 
+-------------------------+-------------+--------------------+------------------+---------------+----------------------------+------------------
+                 2000200 |     1999898 |                302 | t                | 2346480898.84 |              2346480898.84 | t
+(1 row)
+
+                         reason                          | claims 
+---------------------------------------------------------+--------
+ Member version not found for service date (no coverage) |    302
+(1 row)
+
+### 08_load_fact_claim_line.sql (day-2 incremental run)
+psql:/sql/08_load_fact_claim_line.sql:78: NOTICE:  fact_claim_line: loading lines of claims processed in (2026-02-15 20:51:08, 2026-12-09 10:49:42.610379]
+psql:/sql/08_load_fact_claim_line.sql:78: NOTICE:  fact_claim_line: upserted 101734 lines, skipped 0 lines of dead-lettered headers; high-water mark now 2026-12-09 10:49:42.610379
+DO
+ANALYZE
+ header_line_count | fact_lines |  header_paid  |   line_paid   
+-------------------+------------+---------------+---------------
+           7539781 |    7539781 | 2346145455.76 | 2346145455.76
+(1 row)
+
+### 07_load_fact_claim.sql (rerun - nothing new expected)
+psql:/sql/07_load_fact_claim.sql:128: NOTICE:  fact_claim: loading processed_date in (2026-12-09 10:49:42.610379, <NULL>]
+psql:/sql/07_load_fact_claim.sql:128: NOTICE:  fact_claim: nothing new to load.
+DO
+ANALYZE
+ source_processed_claims | fact_claims | dead_letter_claims | counts_reconcile |  source_paid  | fact_plus_dead_letter_paid | money_reconciles 
+-------------------------+-------------+--------------------+------------------+---------------+----------------------------+------------------
+                 2000200 |     1999898 |                302 | t                | 2346480898.84 |              2346480898.84 | t
+(1 row)
+
+                         reason                          | claims 
+---------------------------------------------------------+--------
+ Member version not found for service date (no coverage) |    302
+(1 row)
+
+### 08_load_fact_claim_line.sql (rerun - nothing new expected)
+DO
+psql:/sql/08_load_fact_claim_line.sql:78: NOTICE:  fact_claim_line: loading lines of claims processed in (2026-12-09 10:49:42.610379, 2026-12-09 10:49:42.610379]
+psql:/sql/08_load_fact_claim_line.sql:78: NOTICE:  fact_claim_line: nothing new to load.
+ANALYZE
+ header_line_count | fact_lines |  header_paid  |   line_paid   
+-------------------+------------+---------------+---------------
+           7539781 |    7539781 | 2346145455.76 | 2346145455.76
+(1 row)
+
+### 09b_verify_day2_history.sql 
+ member_key | plan_id |  plan_name  | state | zip_code | effective_start | effective_end | is_current | claims |  paid   
+------------+---------+-------------+-------+----------+-----------------+---------------+------------+--------+---------
+       3750 |       7 | EPO Silver  | PA    | 16501    | 2022-03-13      | 2026-12-08    | f          |      5 | 5844.42
+     750002 |       8 | HDHP Bronze | PA    | 16501    | 2026-12-09      | 9999-12-31    | t          |      1 |   74.25
+(2 rows)
+
+ provider_key | network_status |      specialty      | effective_start | effective_end | is_current | claims 
+--------------+----------------+---------------------+-----------------+---------------+------------+--------
+            1 | In-Network     | Acute Care Hospital | 1900-01-01      | 2023-12-29    | f          |  10504
+            2 | Out-of-Network | Acute Care Hospital | 2023-12-30      | 2026-12-08    | f          |  32530
+        22001 | In-Network     | Acute Care Hospital | 2026-12-09      | 9999-12-31    | t          |      0
+(3 rows)
+
+ claim_status | new_claims_served_today | older_claims_reprocessed 
+--------------+-------------------------+--------------------------
+ Adjusted     |                       0 |                       67
+ Paid         |                     200 |                    26832
+(2 rows)
+
+ duplicate_claims | duplicate_lines 
+------------------+-----------------
+                0 |               0
+(1 row)
+
+   table_name    |      high_water_mark       | last_rows 
+-----------------+----------------------------+-----------
+ fact_claim      | 2026-12-09 10:49:42.610379 |     27099
+ fact_claim_line | 2026-12-09 10:49:42.610379 |    101734
+(2 rows)
+

@@ -1,0 +1,200 @@
+### 02_dw_ddl.sql 
+Timing is on.
+psql:/sql/02_dw_ddl.sql:7: NOTICE:  schema "dw" does not exist, skipping
+DROP SCHEMA
+Time: 2.707 ms
+CREATE SCHEMA
+Time: 5.447 ms
+CREATE TABLE
+Time: 29.490 ms
+CREATE TABLE
+Time: 38.339 ms
+CREATE TABLE
+Time: 24.868 ms
+INSERT 0 2
+Time: 4.493 ms
+CREATE TABLE
+Time: 27.609 ms
+INSERT 0 2
+Time: 6.154 ms
+CREATE TABLE
+Time: 29.901 ms
+CREATE INDEX
+Time: 14.780 ms
+CREATE INDEX
+Time: 9.597 ms
+CREATE TABLE
+Time: 13.745 ms
+CREATE INDEX
+Time: 10.211 ms
+CREATE INDEX
+Time: 10.472 ms
+CREATE TABLE
+Time: 40.777 ms
+CREATE INDEX
+Time: 9.829 ms
+CREATE INDEX
+Time: 9.823 ms
+CREATE INDEX
+Time: 11.306 ms
+CREATE INDEX
+Time: 9.975 ms
+CREATE INDEX
+Time: 9.594 ms
+CREATE INDEX
+Time: 10.551 ms
+CREATE TABLE
+Time: 28.221 ms
+CREATE INDEX
+Time: 12.209 ms
+CREATE INDEX
+Time: 18.512 ms
+CREATE INDEX
+Time: 26.030 ms
+CREATE INDEX
+Time: 11.982 ms
+CREATE INDEX
+Time: 55.609 ms
+CREATE INDEX
+Time: 78.520 ms
+CREATE INDEX
+Time: 17.511 ms
+CREATE TABLE
+Time: 15.655 ms
+INSERT 0 2
+Time: 6.401 ms
+CREATE TABLE
+Time: 350.575 ms
+### 03_load_dim_date.sql (initial load)
+Timing is on.
+INSERT 0 4018
+Time: 157.965 ms
+UPDATE 11
+Time: 23.686 ms
+UPDATE 11
+Time: 5.859 ms
+UPDATE 11
+Time: 6.222 ms
+ days | first_day  |  last_day  | weekend_days | holidays 
+------+------------+------------+--------------+----------
+ 4018 | 2020-01-01 | 2030-12-31 |         1148 |       33
+(1 row)
+
+Time: 2.969 ms
+### 04_load_type1_dims.sql (initial load)
+Timing is on.
+INSERT 0 8
+Time: 6.224 ms
+INSERT 0 12000
+Time: 212.557 ms
+INSERT 0 8500
+Time: 302.491 ms
+ plans | diagnosis_codes | procedure_codes | placeholder_rows 
+-------+-----------------+-----------------+------------------
+     8 |           12000 |            8500 |                4
+(1 row)
+
+Time: 7.133 ms
+### 05_scd2_dim_member.sql (initial load)
+Timing is on.
+BEGIN
+Time: 0.246 ms
+psql:/sql/05_scd2_dim_member.sql:17: NOTICE:  table "stg_member" does not exist, skipping
+DROP TABLE
+Time: 0.846 ms
+SELECT 500000
+Time: 399.142 ms
+CREATE INDEX
+Time: 300.280 ms
+ANALYZE
+Time: 409.581 ms
+INSERT 0 750000
+Time: 7053.385 ms (00:07.053)
+UPDATE 0
+Time: 852.099 ms
+INSERT 0 0
+Time: 1258.254 ms (00:01.258)
+UPDATE 0
+Time: 735.957 ms
+COMMIT
+Time: 2.935 ms
+ANALYZE
+Time: 350.712 ms
+ member_id | current_versions 
+-----------+------------------
+(0 rows)
+
+Time: 677.437 ms
+ total_versions | current_versions | members 
+----------------+------------------+---------
+         750000 |           500000 |  500000
+(1 row)
+
+Time: 208.887 ms
+### 06_scd2_dim_provider.sql (initial load)
+Timing is on.
+BEGIN
+Time: 0.230 ms
+psql:/sql/06_scd2_dim_provider.sql:12: NOTICE:  table "stg_provider" does not exist, skipping
+DROP TABLE
+Time: 0.423 ms
+SELECT 15000
+Time: 17.112 ms
+INSERT 0 22000
+Time: 195.833 ms
+UPDATE 0
+Time: 16.521 ms
+INSERT 0 0
+Time: 9.206 ms
+UPDATE 0
+Time: 33.508 ms
+COMMIT
+Time: 27.450 ms
+ANALYZE
+Time: 262.487 ms
+ provider_id | current_versions 
+-------------+------------------
+(0 rows)
+
+Time: 14.231 ms
+ total_versions | current_versions | providers 
+----------------+------------------+-----------
+          22000 |            15000 |     15000
+(1 row)
+
+Time: 15.217 ms
+### 07_load_fact_claim.sql (initial load)
+Timing is on.
+psql:/sql/07_load_fact_claim.sql:128: NOTICE:  fact_claim: loading processed_date in (1970-01-01 00:00:00, 2026-02-15 20:51:08]
+psql:/sql/07_load_fact_claim.sql:128: NOTICE:  table "stg_claim" does not exist, skipping
+psql:/sql/07_load_fact_claim.sql:128: NOTICE:  fact_claim: staged 1973168, upserted 1972866, dead-lettered 302; high-water mark now 2026-02-15 20:51:08
+DO
+Time: 372561.521 ms (06:12.562)
+ANALYZE
+Time: 831.020 ms
+ source_processed_claims | fact_claims | dead_letter_claims | counts_reconcile |  source_paid  | fact_plus_dead_letter_paid | money_reconciles 
+-------------------------+-------------+--------------------+------------------+---------------+----------------------------+------------------
+                 1973168 |     1972866 |                302 | t                | 2298356984.85 |              2298356984.85 | t
+(1 row)
+
+Time: 933.691 ms
+                         reason                          | claims 
+---------------------------------------------------------+--------
+ Member version not found for service date (no coverage) |    302
+(1 row)
+
+Time: 0.507 ms
+### 08_load_fact_claim_line.sql (initial load)
+Timing is on.
+psql:/sql/08_load_fact_claim_line.sql:78: NOTICE:  fact_claim_line: loading lines of claims processed in (1970-01-01 00:00:00, 2026-02-15 20:51:08]
+psql:/sql/08_load_fact_claim_line.sql:78: NOTICE:  fact_claim_line: upserted 7438330 lines, skipped 1113 lines of dead-lettered headers; high-water mark now 2026-02-15 20:51:08
+DO
+Time: 1172874.836 ms (19:32.875)
+ANALYZE
+Time: 1699.023 ms (00:01.699)
+ header_line_count | fact_lines |  header_paid  |   line_paid   
+-------------------+------------+---------------+---------------
+           7438330 |    7438330 | 2298021541.77 | 2298021541.77
+(1 row)
+
+Time: 4885.098 ms (00:04.885)

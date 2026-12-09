@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: medinsure-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres     # local development container only — never reuse in real systems
+      POSTGRES_DB: medinsure
+    command: >
+      postgres -c shared_buffers=1GB -c work_mem=64MB -c maintenance_work_mem=512MB
+               -c max_wal_size=4GB -c effective_cache_size=3GB
+    shm_size: 1g
+    ports:
+      - "5434:5432"                   # host 5434: 5432 (native PostgreSQL) and 5433 (lab container) are taken
+    volumes:
+      - medinsure_pgdata:/var/lib/postgresql/data
+      - ./sql:/sql
+
+volumes:
+  medinsure_pgdata:
